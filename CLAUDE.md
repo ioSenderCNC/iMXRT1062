@@ -1,4 +1,4 @@
-# Claude Code guide — stevenrwood/iMXRT1062 fork
+# Claude Code guide — ioSenderV2/iMXRT1062 fork
 
 A **fork of [grblHAL/iMXRT1062](https://github.com/grblHAL/iMXRT1062)** — the Teensy 4.x (i.MXRT1062)
 grblHAL driver. This driver repo carries the **build config + the tracker/index**; the actual code
@@ -8,12 +8,12 @@ changes live in **submodule forks** (`core`, `Plugin_SD_card`, `Plugin_networkin
 - **`srw/ProposedPRs.html` / `srw/ProposedPRs.pdf`** — per-PR tracker (each submodule fork + branch,
   upstream/fork PR, status, "why").
 - **`srw/README.md`** — the canonical `srw/` bundle (this + `firmware-forks.json`, `setup_forks.sh`).
-- Cross-fork **`Overview.pdf`** is in the [ioSender fork](https://github.com/stevenrwood/ioSender).
+- Cross-fork **`Overview.pdf`** is in the [ioSender repo](https://github.com/ioSenderV2/ioSender).
 
 ## Build (PlatformIO — any host OS: macOS, Linux, Windows)
 ```
 pip install platformio          # or the PlatformIO VSCode extension
-git clone --recurse-submodules https://github.com/stevenrwood/iMXRT1062.git
+git clone --recurse-submodules https://github.com/ioSenderV2/iMXRT1062.git
 cd iMXRT1062/grblHAL_Teensy4
 pio run -e teensy41             # -> .pio/build/teensy41/firmware.hex   (teensy40 also available)
 ```

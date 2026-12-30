@@ -5,11 +5,11 @@
 #
 # SUBMODULES: .gitmodules points grbl / networking / sdcard at your forks and the superproject pins those
 # fork commits, so `submodules: recursive` below checks out exactly what you build locally:
-#   grbl        -> stevenrwood/core               srw/combined  (core fixes: G53 rotation guard, WCSROT, ...)
-#   networking  -> stevenrwood/Plugin_networking  feat/line-ring-buffer-support
-#   sdcard      -> stevenrwood/Plugin_SD_card     srw/combined
-#   openpnp     -> stevenrwood/Plugin_OpenPNP     srw/combined  (version-reporting only; plugin disabled)
-#   webui       -> stevenrwood/Plugin_WebUI       srw/combined  (version-reporting only; plugin disabled)
+#   grbl        -> ioSenderV2/core               srw/combined  (core fixes: G53 rotation guard, WCSROT, ...)
+#   networking  -> ioSenderV2/Plugin_networking  feat/line-ring-buffer-support
+#   sdcard      -> ioSenderV2/Plugin_SD_card     srw/combined
+#   openpnp     -> ioSenderV2/Plugin_OpenPNP     srw/combined  (version-reporting only; plugin disabled)
+#   webui       -> ioSenderV2/Plugin_WebUI       srw/combined  (version-reporting only; plugin disabled)
 # The remaining submodules come from grblHAL upstream at their pinned commits.
 #
 # Every pin MUST be fetchable from a remote or this checkout step fails, not the build - run
@@ -147,7 +147,7 @@ jobs:
           # 🔴 PRERELEASE, deliberately - do not flip this back without reading the next paragraph.
           #
           # A non-prerelease becomes GitHub's /releases/latest, which is exactly what ioSender's
-          # FirmwareUpdateManager polls (FirmwareRepo = "stevenrwood/iMXRT1062") and then OFFERS TO
+          # FirmwareUpdateManager polls (FirmwareRepo = "ioSenderV2/iMXRT1062") and then OFFERS TO
           # FLASH. Measured 2026-10-28: ioSenderV2/ioSender v2.41 is cut from the `master` lineage
           # and has 205 downloads, and that lineage does NOT carry the GrblInfo.Build fix (71c10b20,
           # currently only on pr/portable-core). Firmware from 2026-10-28 onward drops the build-date

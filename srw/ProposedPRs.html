@@ -33,26 +33,26 @@
 <body>
 
 <h1>grblHAL Teensy 4.x — Fork Changes</h1>
-<p class="subtitle">Changes carried on <code>stevenrwood</code>'s grblHAL forks for the iMXRT1062 (Teensy 4.1) build. Each card was originally proposed upstream; as of <strong>2026-06-18 those PRs are withdrawn</strong>, and every change is now staged as a same-repo PR on the fork (base = the fork's own <code>master</code>) for review and cherry-pick.</p>
+<p class="subtitle">Changes carried on <code>ioSenderV2</code>'s grblHAL forks for the iMXRT1062 (Teensy 4.1) build. Each card was originally proposed upstream; as of <strong>2026-06-18 those PRs are withdrawn</strong>, and every change is now staged as a same-repo PR on the fork (base = the fork's own <code>master</code>) for review and cherry-pick.</p>
 
 <div class="consume">
   <strong>How to consume these changes</strong>
   <ul>
-    <li><strong>Use the whole set as-is</strong> — <code>git clone -b srw/local-build-config https://github.com/stevenrwood/iMXRT1062</code>, run <code>./srw/setup_forks.sh .</code>, overlay <code>srw/combined</code> per <code>srw/README.md</code>, and build.</li>
+    <li><strong>Use the whole set as-is</strong> — <code>git clone -b srw/local-build-config https://github.com/ioSenderV2/iMXRT1062</code>, run <code>./srw/setup_forks.sh .</code>, overlay <code>srw/combined</code> per <code>srw/README.md</code>, and build.</li>
     <li><strong>Cherry-pick one</strong> — each change is a single-purpose branch (see its card and <code>firmware-forks.json</code>); <code>git cherry-pick</code> it onto your own fork.</li>
     <li><strong>Submit one upstream</strong> — open a PR to the matching <code>grblHAL/*</code> repo from the branch (or reopen the withdrawn PR).</li>
   </ul>
   <p>Reviewable fork PRs:
-  core <a href="https://github.com/stevenrwood/core/pull/1">#1</a> · <a href="https://github.com/stevenrwood/core/pull/2">#2</a> · <a href="https://github.com/stevenrwood/core/pull/3">#3</a> · <a href="https://github.com/stevenrwood/core/pull/4">#4</a> &nbsp;|&nbsp;
-  Plugin_SD_card <a href="https://github.com/stevenrwood/Plugin_SD_card/pull/1">#1</a> · <a href="https://github.com/stevenrwood/Plugin_SD_card/pull/2">#2</a> &nbsp;|&nbsp;
-  Plugin_networking <a href="https://github.com/stevenrwood/Plugin_networking/pull/1">#1</a></p>
+  core <a href="https://github.com/ioSenderV2/core/pull/1">#1</a> · <a href="https://github.com/ioSenderV2/core/pull/2">#2</a> · <a href="https://github.com/ioSenderV2/core/pull/3">#3</a> · <a href="https://github.com/ioSenderV2/core/pull/4">#4</a> &nbsp;|&nbsp;
+  Plugin_SD_card <a href="https://github.com/ioSenderV2/Plugin_SD_card/pull/1">#1</a> · <a href="https://github.com/ioSenderV2/Plugin_SD_card/pull/2">#2</a> &nbsp;|&nbsp;
+  Plugin_networking <a href="https://github.com/ioSenderV2/Plugin_networking/pull/1">#1</a></p>
 </div>
 
 <div class="pr">
   <h2>1. Fix grblHAL hang when soft-reset arrives during $F= SD streaming <span class="status withdrawn">Withdrawn — fork PR #1</span></h2>
   <div class="meta">
     Repo: <code>grblHAL/Plugin_SD_card</code> &nbsp; · &nbsp;
-    Branch: <code>stevenrwood:fix/reset-during-sd-streaming</code> &nbsp; · &nbsp;
+    Branch: <code>ioSenderV2:fix/reset-during-sd-streaming</code> &nbsp; · &nbsp;
     Files: <span class="files">fs_stream.c</span>
   </div>
   <div class="summary">
@@ -61,8 +61,8 @@
   <div class="why">Verified locally: reproducible pre-fix (reset during install-probe M0 hold), clean recovery post-fix. Tightened guard fires when EITHER <code>file.handle</code> is open OR <code>active_stream.type</code> is non-Null; <code>stream_end_job</code> is already idempotent.</div>
   <div class="actions">
     <a href="https://github.com/grblHAL/Plugin_SD_card/pull/13">PR #13</a>
-    <a class="secondary" href="https://github.com/stevenrwood/Plugin_SD_card/compare/master...fix/reset-during-sd-streaming">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/Plugin_SD_card/tree/fix/reset-during-sd-streaming">Browse branch</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/Plugin_SD_card/compare/master...fix/reset-during-sd-streaming">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/Plugin_SD_card/tree/fix/reset-during-sd-streaming">Browse branch</a>
   </div>
 </div>
 
@@ -70,7 +70,7 @@
   <h2>2. Add <code>DEFAULT_MACRO_ATC_OPTIONS</code> build-time default for $675 <span class="status withdrawn">Withdrawn — fork PR #2</span></h2>
   <div class="meta">
     Repo: <code>grblHAL/Plugin_SD_card</code> &nbsp; · &nbsp;
-    Branch: <code>stevenrwood:feat/default-macro-atc-options</code> &nbsp; · &nbsp;
+    Branch: <code>ioSenderV2:feat/default-macro-atc-options</code> &nbsp; · &nbsp;
     Files: <span class="files">macros.c</span>
   </div>
   <div class="summary">
@@ -79,8 +79,8 @@
   <div class="why">Follows the same <code>#ifndef DEFAULT_xxx</code> pattern used throughout <code>config.h</code> for other settings. Default behavior unchanged.</div>
   <div class="actions">
     <a href="https://github.com/grblHAL/Plugin_SD_card/pull/14">PR #14</a>
-    <a class="secondary" href="https://github.com/stevenrwood/Plugin_SD_card/compare/master...feat/default-macro-atc-options">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/Plugin_SD_card/tree/feat/default-macro-atc-options">Browse branch</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/Plugin_SD_card/compare/master...feat/default-macro-atc-options">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/Plugin_SD_card/tree/feat/default-macro-atc-options">Browse branch</a>
   </div>
 </div>
 
@@ -88,7 +88,7 @@
   <h2>3. Honor <code>LITTLEFS_ENABLE=2</code> as YMODEM request even when SDCARD is enabled <span class="status withdrawn">Withdrawn — fork PR #1</span></h2>
   <div class="meta">
     Repo: <code>grblHAL/core</code> &nbsp; · &nbsp;
-    Branch: <code>stevenrwood:feat/littlefs-ymodem-combined</code> &nbsp; · &nbsp;
+    Branch: <code>ioSenderV2:feat/littlefs-ymodem-combined</code> &nbsp; · &nbsp;
     Files: <span class="files">driver_opts.h</span>
   </div>
   <div class="summary">
@@ -97,8 +97,8 @@
   <div class="why">Captures the user's <code>=2</code> intent into a new <code>LITTLEFS_YMODEM_REQUESTED</code> flag before demotion. FS_ENABLE in the combined case grants YMODEM if either <code>SDCARD_ENABLE==2</code> OR <code>LITTLEFS_YMODEM_REQUESTED</code>. Mount-dir logic tightened to only put LittleFS at <code>/</code> when SDCARD is absent at build time. Tested end-to-end on Teensy 4.1.</div>
   <div class="actions">
     <a href="https://github.com/grblHAL/core/pull/966">PR #966</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/compare/master...feat/littlefs-ymodem-combined">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/tree/feat/littlefs-ymodem-combined">Browse branch</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/compare/master...feat/littlefs-ymodem-combined">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/tree/feat/littlefs-ymodem-combined">Browse branch</a>
   </div>
 </div>
 
@@ -106,7 +106,7 @@
   <h2>4. Add <code>[BUILD:...]</code> line to <code>$I</code> from generated <code>build_stamp.h</code> <span class="status withdrawn">Withdrawn — fork PR #2</span></h2>
   <div class="meta">
     Repo: <code>grblHAL/core</code> &nbsp; · &nbsp;
-    Branch: <code>stevenrwood:feat/build-timestamp-line</code> &nbsp; · &nbsp;
+    Branch: <code>ioSenderV2:feat/build-timestamp-line</code> &nbsp; · &nbsp;
     Files: <span class="files">report.c</span>
   </div>
   <div class="summary">
@@ -115,8 +115,8 @@
   <div class="why">Marked Discuss because Terje may prefer his own build-stamping approach. Companion driver-side plumbing (a PlatformIO pre-build script regenerating <code>build_stamp.h</code> each build) lives in each driver, not core — keeps this PR minimal.</div>
   <div class="actions">
     <a href="https://github.com/grblHAL/core/pull/967">PR #967</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/compare/master...feat/build-timestamp-line">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/tree/feat/build-timestamp-line">Browse branch</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/compare/master...feat/build-timestamp-line">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/tree/feat/build-timestamp-line">Browse branch</a>
   </div>
 </div>
 
@@ -124,7 +124,7 @@
   <h2>5. Report mDNS hostname in <code>$I</code> boot info <span class="status withdrawn">Withdrawn — fork PR #1</span></h2>
   <div class="meta">
     Repo: <code>grblHAL/Plugin_networking</code> &nbsp; · &nbsp;
-    Branch: <code>stevenrwood:feat/hostname-boot-info</code> &nbsp; · &nbsp;
+    Branch: <code>ioSenderV2:feat/hostname-boot-info</code> &nbsp; · &nbsp;
     Files: <span class="files">wiznet/enet.c</span>
   </div>
   <div class="summary">
@@ -133,8 +133,8 @@
   <div class="why">Single-line addition guarded by <code>MDNS_ENABLE</code> and a non-empty hostname check. <code>.local</code> suffix appended in the output (not stored) so the operator sees the exact form clients should query.</div>
   <div class="actions">
     <a href="https://github.com/grblHAL/Plugin_networking/pull/22">PR #22</a>
-    <a class="secondary" href="https://github.com/stevenrwood/Plugin_networking/compare/master...feat/hostname-boot-info">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/Plugin_networking/tree/feat/hostname-boot-info">Browse branch</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/Plugin_networking/compare/master...feat/hostname-boot-info">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/Plugin_networking/tree/feat/hostname-boot-info">Browse branch</a>
   </div>
 </div>
 
@@ -143,41 +143,41 @@
 <div class="pr">
   <h2>SRW build config for BOARD_T41U5XBB on Teensy 4.1 <span class="status local">Driver-local</span></h2>
   <div class="meta">
-    Repo: <code>stevenrwood/iMXRT1062</code> (driver fork) &nbsp; · &nbsp;
+    Repo: <code>ioSenderV2/iMXRT1062</code> (driver fork) &nbsp; · &nbsp;
     Branch: <code>srw/local-build-config</code> &nbsp; · &nbsp;
     Files: <span class="files">grblHAL_Teensy4/src/my_machine.h, grblHAL_Teensy4/platformio.ini, grblHAL_Teensy4/scripts/touch_build_stamp.py, .gitignore</span>
   </div>
   <div class="summary">
-    Carries the SRW build-time config so any machine that clones <code>stevenrwood/iMXRT1062</code> at this branch builds the same firmware. <code>my_machine.h</code> mirrors the Web Builder JSON (17 symbols) plus two unmerged-PR features (<code>LITTLEFS_ENABLE=2</code> for combined SDCARD+LittleFS YMODEM via PR #966, and <code>DEFAULT_MACRO_ATC_OPTIONS=2</code> via PR #14). <code>platformio.ini</code> wires in a pre-build script that regenerates <code>build_stamp.h</code> with the current datetime each compile, so the <code>[BUILD:...]</code> line from PR #967 reflects the actual build moment.
+    Carries the SRW build-time config so any machine that clones <code>ioSenderV2/iMXRT1062</code> at this branch builds the same firmware. <code>my_machine.h</code> mirrors the Web Builder JSON (17 symbols) plus two unmerged-PR features (<code>LITTLEFS_ENABLE=2</code> for combined SDCARD+LittleFS YMODEM via PR #966, and <code>DEFAULT_MACRO_ATC_OPTIONS=2</code> via PR #14). <code>platformio.ini</code> wires in a pre-build script that regenerates <code>build_stamp.h</code> with the current datetime each compile, so the <code>[BUILD:...]</code> line from PR #967 reflects the actual build moment.
   </div>
-  <div class="why">Lives on its own branch so it doesn't interfere with future <code>master</code> updates from upstream and isn't confused with the PR branches. To use on a fresh checkout: <code>git clone -b srw/local-build-config https://github.com/stevenrwood/iMXRT1062.git</code>, then <code>git submodule update --init --recursive</code>, then run <code>setup_forks.sh</code> from this repo to add the <code>fork</code> remotes and pull the 5 PR branches into the relevant submodules.</div>
+  <div class="why">Lives on its own branch so it doesn't interfere with future <code>master</code> updates from upstream and isn't confused with the PR branches. To use on a fresh checkout: <code>git clone -b srw/local-build-config https://github.com/ioSenderV2/iMXRT1062.git</code>, then <code>git submodule update --init --recursive</code>, then run <code>setup_forks.sh</code> from this repo to add the <code>fork</code> remotes and pull the 5 PR branches into the relevant submodules.</div>
   <div class="actions">
-    <a class="secondary" href="https://github.com/stevenrwood/iMXRT1062/compare/master...srw/local-build-config">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/iMXRT1062/tree/srw/local-build-config">Browse branch</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/iMXRT1062/compare/master...srw/local-build-config">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/iMXRT1062/tree/srw/local-build-config">Browse branch</a>
   </div>
 </div>
 
 <div class="pr">
   <h2>Case-insensitive LittleFS name matching <span class="status local">Driver-local</span></h2>
   <div class="meta">
-    Repo: <code>stevenrwood/iMXRT1062</code> (driver fork) &nbsp; · &nbsp;
+    Repo: <code>ioSenderV2/iMXRT1062</code> (driver fork) &nbsp; · &nbsp;
     Branch: <code>pr/littlefs-case-insensitive</code> — now <strong>folded into <code>srw/local-build-config</code></strong> &nbsp; · &nbsp;
     Files: <span class="files">grblHAL_Teensy4/src/littlefs/lfs.c, grblHAL_Teensy4/platformio.ini</span>
   </div>
   <div class="summary">
     The g-code parser upper-cases O-word labels, so <code>O&lt;cal&gt; CALL</code> looks for <code>/littlefs/CAL.macro</code> — but LittleFS is case-sensitive while FatFs (SD) is case-insensitive, and the VFS treats the two filesystems interchangeably. A lower-case <code>cal.macro</code> on LittleFS then isn't found, and (because <code>ngc_flowctrl</code> masks the file-open failure) it surfaces misleadingly as <code>error:81 Unknown flow statement</code>. A build flag <code>LFS_CASE_INSENSITIVE</code> adds case-folded name comparison so LittleFS matches FatFs semantics — making the upper-casing a non-issue for <em>every</em> file operation, not just macro calls.
   </div>
-  <div class="why">Not an upstream PR: it patches the driver's <strong>vendored</strong> <code>littlefs/lfs.c</code>, which Terje is unlikely to accept as a core/plugin change. Kept driver-local in the <code>stevenrwood/iMXRT1062</code> fork instead. (Considered and rejected: a core-side CALL fallback that lower-cases the macro filename — narrower, only covers the macro path, and doesn't make the two filesystems behave consistently.)</div>
+  <div class="why">Not an upstream PR: it patches the driver's <strong>vendored</strong> <code>littlefs/lfs.c</code>, which Terje is unlikely to accept as a core/plugin change. Kept driver-local in the <code>ioSenderV2/iMXRT1062</code> fork instead. (Considered and rejected: a core-side CALL fallback that lower-cases the macro filename — narrower, only covers the macro path, and doesn't make the two filesystems behave consistently.)</div>
   <div class="actions">
-    <a class="secondary" href="https://github.com/stevenrwood/iMXRT1062/compare/master...pr/littlefs-case-insensitive">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/iMXRT1062/tree/pr/littlefs-case-insensitive">Browse branch</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/iMXRT1062/compare/master...pr/littlefs-case-insensitive">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/iMXRT1062/tree/pr/littlefs-case-insensitive">Browse branch</a>
   </div>
 </div>
 
 <div class="pr">
   <h2>Flow-control whitespace tolerance (<code>O&lt;cal&gt; CALL</code>) <span class="status local">Driver-local — fork PR #4</span></h2>
   <div class="meta">
-    Repo: <code>stevenrwood/core</code> &nbsp; · &nbsp;
+    Repo: <code>ioSenderV2/core</code> &nbsp; · &nbsp;
     Branch: <code>fix/ngc-flowctrl-whitespace</code> (also in the <code>srw/combined</code> overlay) &nbsp; · &nbsp;
     Files: <span class="files">ngc_flowctrl.c</span>
   </div>
@@ -186,16 +186,16 @@
   </div>
   <div class="why">Driver-local core change, not previously filed upstream. Small and defensible; could be upstreamed later (open a PR to <code>grblHAL/core</code> from this branch).</div>
   <div class="actions">
-    <a href="https://github.com/stevenrwood/core/pull/4">Fork PR #4</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/compare/master...fix/ngc-flowctrl-whitespace">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/tree/fix/ngc-flowctrl-whitespace">Browse branch</a>
+    <a href="https://github.com/ioSenderV2/core/pull/4">Fork PR #4</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/compare/master...fix/ngc-flowctrl-whitespace">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/tree/fix/ngc-flowctrl-whitespace">Browse branch</a>
   </div>
 </div>
 
 <div class="pr">
   <h2>O&lt;name&gt; CALL macro search path for <code>LITTLEFS_ENABLE=2</code> <span class="status local">Driver-local — fork PR #3</span></h2>
   <div class="meta">
-    Repo: <code>stevenrwood/core</code> &nbsp; · &nbsp;
+    Repo: <code>ioSenderV2/core</code> &nbsp; · &nbsp;
     Branch: <code>fix/littlefs-macro-search-path</code> (also in the <code>srw/combined</code> overlay) &nbsp; · &nbsp;
     Files: <span class="files">ngc_flowctrl.c</span>
   </div>
@@ -204,17 +204,17 @@
   </div>
   <div class="why">Driver-local core change, not previously filed upstream — a genuine bug in the <code>LITTLEFS_ENABLE=2</code> path from the littlefs-ymodem work (fork PR #1). Could be folded into that branch or upstreamed on its own.</div>
   <div class="actions">
-    <a href="https://github.com/stevenrwood/core/pull/3">Fork PR #3</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/compare/master...fix/littlefs-macro-search-path">View diff</a>
-    <a class="secondary" href="https://github.com/stevenrwood/core/tree/fix/littlefs-macro-search-path">Browse branch</a>
+    <a href="https://github.com/ioSenderV2/core/pull/3">Fork PR #3</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/compare/master...fix/littlefs-macro-search-path">View diff</a>
+    <a class="secondary" href="https://github.com/ioSenderV2/core/tree/fix/littlefs-macro-search-path">Browse branch</a>
   </div>
 </div>
 
 <footer>
   <p><strong>Add PRs from Windows laptop</strong>: when you push additional branches from the laptop, append a new <code>&lt;div class="pr"&gt;</code> block here using the same template — repo, branch, summary, why, actions. Two URL patterns are useful:<br>
-  Compare page (before the PR is filed): <code>https://github.com/grblHAL/&lt;REPO&gt;/compare/master...stevenrwood:&lt;REPO&gt;:&lt;BRANCH&gt;?expand=1</code><br>
+  Compare page (before the PR is filed): <code>https://github.com/grblHAL/&lt;REPO&gt;/compare/master...ioSenderV2:&lt;REPO&gt;:&lt;BRANCH&gt;?expand=1</code><br>
   Live PR (after <code>gh pr create</code>): <code>https://github.com/grblHAL/&lt;REPO&gt;/pull/&lt;N&gt;</code></p>
-  <p>Forks created: <a href="https://github.com/stevenrwood/core">core</a> · <a href="https://github.com/stevenrwood/Plugin_SD_card">Plugin_SD_card</a> · <a href="https://github.com/stevenrwood/Plugin_networking">Plugin_networking</a> · <a href="https://github.com/stevenrwood/iMXRT1062">iMXRT1062</a> (driver, for driver-local patches)</p>
+  <p>Forks created: <a href="https://github.com/ioSenderV2/core">core</a> · <a href="https://github.com/ioSenderV2/Plugin_SD_card">Plugin_SD_card</a> · <a href="https://github.com/ioSenderV2/Plugin_networking">Plugin_networking</a> · <a href="https://github.com/ioSenderV2/iMXRT1062">iMXRT1062</a> (driver, for driver-local patches)</p>
 </footer>
 
 </body>
