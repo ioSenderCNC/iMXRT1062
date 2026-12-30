@@ -1,161 +1,99 @@
-# Build grblHAL firmware for the Teensy 4.x (iMXRT1062) driver on GitHub's runners.
+# Build the Mega V firmware (Teensy 4.1 on a T41U5XBB) and publish it as a GitHub PRE-RELEASE.
 #
-# Produces a firmware.hex artifact you can download and flash. Runs on push to the build branch and on
-# manual dispatch (with an option to inject extra -D build flags).
+# One immutable release per build, tag fw-<short sha>. The body's first line is drv:<branch>@<short sha>,
+# which ioSender compares with the [BUILD:...] stamp in the board's own $I; the next lines name the oldest
+# ioSender the build works with and the controller it is for. One .hex asset.
 #
-# SUBMODULES: .gitmodules points grbl / networking / sdcard at your forks and the superproject pins those
-# fork commits, so `submodules: recursive` below checks out exactly what you build locally:
-#   grbl        -> ioSenderV2/core               srw/combined  (core fixes: G53 rotation guard, WCSROT, ...)
-#   networking  -> ioSenderV2/Plugin_networking  feat/line-ring-buffer-support
-#   sdcard      -> ioSenderV2/Plugin_SD_card     srw/combined
-#   openpnp     -> ioSenderV2/Plugin_OpenPNP     srw/combined  (version-reporting only; plugin disabled)
-#   webui       -> ioSenderV2/Plugin_WebUI       srw/combined  (version-reporting only; plugin disabled)
-# The remaining submodules come from grblHAL upstream at their pinned commits.
+# PRE-RELEASE, deliberately: ioSender 2.41 offers its users the latest full release, and it cannot drive
+# firmware from October 2026 or later correctly (it reads the build number as 0 and turns old workarounds
+# on). Clear the pre-release box only once ioSender 3.0 is what people have. .githooks/pre-push refuses to
+# push this branch if this file would publish a full release.
 #
-# Every pin MUST be fetchable from a remote or this checkout step fails, not the build - run
-# 40777732221 died here because openpnp/webui were pinned to local-only commits. `git submodule
-# status` does not tell you that; `git branch -r --contains <pin>` in each submodule does.
+# Run by hand it builds and keeps the .hex as an artifact, and publishes nothing.
+#
+# The submodules are checked out at the commits this repo names, so each has to be on GitHub: git branch
+# -r --contains <commit> in the submodule tells. .githooks/pre-push checks that too.
 
-name: Build firmware (Teensy 4.x)
+name: Firmware (T41U5XBB)
 
 permissions:
-  contents: write   # needed to publish/update the fw-latest release (push-triggered builds only)
+  contents: write
 
-# fw-latest is a single ROLLING release that every push-triggered run updates in place (body text +
-# .hex asset). Without this, two pushes close together can run their "Publish fw-latest release" steps
-# concurrently and interleave their softprops/action-gh-release API calls - observed in the wild as the
-# release body describing a newer commit than the .hex asset actually attached (ioSender's Check for
-# Updates offered a build whose downloaded/flashed .hex turned out to still be the previous one).
-# cancel-in-progress so a superseded run never gets to publish stale data after a newer push already has.
 concurrency:
-  group: fw-latest-release
-  cancel-in-progress: true
+  group: firmware-release
 
 on:
   push:
     branches: [ srw/local-build-config ]
     paths:
       - 'grblHAL_Teensy4/**'
+      - 'machines/mega-v.ini'
+      - 'scripts/machine.py'
       - '.github/workflows/firmware.yml'
   workflow_dispatch:
-    inputs:
-      env:
-        description: PlatformIO environment
-        type: choice
-        options: [ teensy41, teensy40 ]
-        default: teensy41
-      extra_defines:
-        description: 'Extra -D flags, space-separated (e.g. "-DKINEMATICS_API=1"). NOTE: do NOT redefine a symbol my_machine.h already sets - that is a redefinition. For feature changes, edit/generate my_machine.h instead.'
-        type: string
-        default: ''
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (submodules at the superproject pins)
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           submodules: recursive
-          fetch-depth: 0   # full history - the changelog step needs to `git log` back to the previous release's sha
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
+      # The build stamp takes its branch names from git describe: give it the real ones, not a detached HEAD
+      # or the tag of an earlier release of the same commit.
+      - name: Name the branches
+        id: stamp
+        run: |
+          git tag -l 'fw-*' | xargs -r git tag -d
+          git checkout -B srw/local-build-config ${{ github.sha }}
+          git submodule update --init --recursive
+          git -C grblHAL_Teensy4/src/grbl checkout -B srw/combined
+          echo "sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Install PlatformIO
-        run: pip install --upgrade platformio
-
-      # The firmware configuration lives in grblHAL_Teensy4/src/my_machine.h (committed), so this builds THAT
-      # config. To vary features per run: (recommended) add a step here that writes my_machine.h from your
-      # inputs - see the commented example below - or pass NEW symbols via the extra_defines input.
-      #
-      # - name: Generate my_machine.h (optional, replaces the committed one)
-      #   run: |
-      #     {
-      #       echo '#define BOARD_T41U5XBB'
-      #       echo '#define USB_SERIAL_CDC 1'
-      #       echo '#define PROBE_ENABLE 1'
-      #       echo '#define SDCARD_ENABLE 1'
-      #       echo '#define LITTLEFS_ENABLE 2'
-      #       # ...add the rest of your defines / drive them from workflow inputs...
-      #     } > grblHAL_Teensy4/src/my_machine.h
+      # The same scripts everybody else builds with.
+      - name: Set up
+        run: pwsh ./setup.ps1 -NoVSCode
 
       - name: Build
-        env:
-          PLATFORMIO_BUILD_FLAGS: ${{ inputs.extra_defines }}
-        run: pio run -d grblHAL_Teensy4 -e ${{ inputs.env || 'teensy41' }}
+        run: pwsh ./build.ps1 -Machine mega-v
 
-      - name: Stage the .hex with the env + short SHA
-        id: stage
+      # The stamp in the firmware is what the board reports, so the release must say the same thing.
+      - name: Check the stamp
         run: |
-          E="${{ inputs.env || 'teensy41' }}"
-          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-          cp "grblHAL_Teensy4/.pio/build/$E/firmware.hex" "firmware-$E-${GITHUB_SHA::7}.hex"
+          want="drv:srw/local-build-config@${{ steps.stamp.outputs.sha }} "
+          grep -aqF "$want" build/grblHAL.elf || { echo "no '$want' in the firmware"; cat grblHAL_Teensy4/src/build_stamp.h; exit 1; }
+          cp build/grblHAL.hex "firmware-teensy41-${{ steps.stamp.outputs.sha }}.hex"
 
-      - name: Upload firmware
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ inputs.env || 'teensy41' }}
-          path: firmware-*.hex
-          if-no-files-found: error
+          name: grblHAL-${{ steps.stamp.outputs.sha }}
+          path: |
+            build/grblHAL.elf
+            build/grblHAL.hex
 
-      # Push-triggered builds are the ones actually running on real hardware (srw/local-build-config,
-      # default teensy41 env) - publish a real, immutable release per build (tag fw-<short-sha>) so
-      # ioSender's Machine Setup > Machine tab can compare a connected board's own [BUILD:...] drv: stamp
-      # against GitHub's own "latest release" resolution (/releases/latest) and offer an update - the
-      # exact same pattern ioSender's own app releases already use (see MainWindow.checkForUpdates_Click),
-      # not a hand-rolled rolling tag. A single shared "fw-latest" tag that gets overwritten in place on
-      # every push turned out to have two real bugs: two close-together pushes could interleave their
-      # publish steps (release body describing a newer commit than the .hex asset actually attached), and
-      # re-uploading uniquely-named assets to the same release just accumulates old .hex files forever
-      # instead of replacing them - both eliminated by never overwriting anything: each build gets its own
-      # release, nothing is ever mutated in place, prerelease:false so GitHub's own "latest" resolution
-      # picks the newest one automatically. Manual dispatch runs (which may use a different env/
-      # extra_defines) are excluded so they never publish at all.
-      #
-      # Changelog: read whatever the previous "latest" release's drv: line says, then log everything
-      # since it. First run ever (or if the previous release/sha can't be found) falls back to just the
-      # last commit, so this never fails the build over a missing baseline.
-      - name: Compute changelog since the previous release
-        id: changelog
-        run: |
-          PREV_JSON=$(curl -s -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/releases/latest" || true)
-          PREV_SHA=$(printf '%s' "$PREV_JSON" | grep -o 'drv:[A-Za-z0-9/_.-]*@[0-9a-f]\{7,40\}' | head -1 | sed 's/.*@//')
-          {
-            echo "changelog<<CHANGELOG_EOF"
-            if [ -n "$PREV_SHA" ] && git cat-file -e "$PREV_SHA" 2>/dev/null; then
-              git log --oneline "$PREV_SHA..HEAD"
-            else
-              git log --oneline -1
-            fi
-            echo "CHANGELOG_EOF"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Publish firmware release
+      - name: Publish
         if: github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: fw-${{ steps.stage.outputs.short_sha }}
-          name: "Firmware ${{ steps.stage.outputs.short_sha }}"
-          body: |
-            drv:srw/local-build-config@${{ steps.stage.outputs.short_sha }}
-
-            Changes since the last published build:
-            ${{ steps.changelog.outputs.changelog }}
-          # 🔴 PRERELEASE, deliberately - do not flip this back without reading the next paragraph.
-          #
-          # A non-prerelease becomes GitHub's /releases/latest, which is exactly what ioSender's
-          # FirmwareUpdateManager polls (FirmwareRepo = "ioSenderV2/iMXRT1062") and then OFFERS TO
-          # FLASH. Measured 2026-10-28: ioSenderV2/ioSender v2.41 is cut from the `master` lineage
-          # and has 205 downloads, and that lineage does NOT carry the GrblInfo.Build fix (71c10b20,
-          # currently only on pr/portable-core). Firmware from 2026-10-28 onward drops the build-date
-          # field from [VER:], so GrblInfo.Build parses as 0 there and flips TEN numeric gates - two
-          # of which switch ON a legacy bug workaround this firmware does not need.
-          #
-          # So publishing a normal release would offer ~205 senders firmware they cannot correctly
-          # drive. Promote to prerelease:false only once the fix has shipped in a v2.N from master.
-          # The .githooks/pre-push guard refuses to push this branch if this is set to false.
-          prerelease: true
-          files: firmware-*.hex
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.stamp.outputs.sha }}
+        run: |
+          ios=$(grep -oE ' ios:[0-9]+\.[0-9]+' grblHAL_Teensy4/src/build_stamp.h | head -1)
+          day() { git log -1 --format=%cd --date=format:'%b %-d, %Y' "$1"; }
+          prev=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')
+          prev=${prev#fw-}
+          {
+            echo "drv:srw/local-build-config@$SHA"
+            echo "Needs ioSender ${ios# ios:} or later."
+            echo "For the T41U5XBB controller."
+            echo
+            if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD; then
+              echo "Changes since the firmware of $(day "$prev"):"
+              git log --format='- %s' "$prev..HEAD"
+            else
+              git log --format='- %s' -1
+            fi
+          } > notes.md
+          gh release create "fw-$SHA" --prerelease --target "$(git rev-parse HEAD)" \
+            --title "Firmware of $(day HEAD) ($SHA)" --notes-file notes.md "firmware-teensy41-$SHA.hex"

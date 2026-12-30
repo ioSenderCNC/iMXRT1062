@@ -6,8 +6,8 @@ You're on branch `srw/local-build-config` of `ioSenderV2/iMXRT1062`, the SRW for
 
 | Path | Purpose |
 |---|---|
-| `grblHAL_Teensy4/src/my_machine.h` | BOARD_T41U5XBB config — 17 Web Builder JSON symbols + `LITTLEFS_ENABLE=2` (PR #966) + `DEFAULT_MACRO_ATC_OPTIONS=2` (PR #14) |
-| `grblHAL_Teensy4/platformio.ini` | Adds `extra_scripts = pre:scripts/touch_build_stamp.py` and `-DLFS_CASE_INSENSITIVE` (driver-local littlefs fix) |
+| `machines/mega-v.ini` | The Mega V: T41U5XBB board and its options, including `flash-files = upload` (PR #966) and `DEFAULT_MACRO_ATC_OPTIONS = 2` (PR #14) |
+| `grblHAL_Teensy4/platformio.ini` | Runs `scripts/use_machine.py` and `scripts/touch_build_stamp.py` before each build, fixes the platform and library versions, and adds `-DLFS_CASE_INSENSITIVE` (driver-local littlefs fix) |
 | `grblHAL_Teensy4/src/littlefs/lfs.c` | **Driver-local** (folded in): case-folded name compare gated by `LFS_CASE_INSENSITIVE`, so LittleFS matches FatFs case-insensitivity and `O<name> CALL` resolves regardless of the parser upper-casing the label. Patches vendored code — not an upstream PR |
 | `grblHAL_Teensy4/scripts/touch_build_stamp.py` | Pre-build hook that rewrites `src/build_stamp.h` with the current datetime on every compile. Companion to PR #967 |
 | `.gitignore` | Excludes the generated `src/build_stamp.h` |
@@ -63,16 +63,11 @@ cd ../networking
 git checkout fork/feat/hostname-boot-info -b srw/combined
 ```
 
-To use upstream master instead (no SRW PRs active), check out `origin/master` in each submodule. Note that `my_machine.h` on this branch has `LITTLEFS_ENABLE=2` and `DEFAULT_MACRO_ATC_OPTIONS=2`, both of which rely on PR features — without those PRs applied in the submodule trees, the build either falls back to `LITTLEFS_ENABLE=1` semantics or emits an "unknown define" diagnostic. Adjust `my_machine.h` if you want a plain upstream build.
+To use upstream master instead (no SRW PRs active), check out `origin/master` in each submodule. Note that `machines/mega-v.ini` sets `LITTLEFS_ENABLE=2` (`flash-files = upload`) and `DEFAULT_MACRO_ATC_OPTIONS=2`, both of which rely on PR features — without those PRs applied in the submodule trees, the build either falls back to `LITTLEFS_ENABLE=1` semantics or emits an "unknown define" diagnostic. Adjust the machine file if you want a plain upstream build.
 
 ## Build
 
-```bash
-cd grblHAL_Teensy4
-pio run -e teensy41
-```
-
-You should see `build-stamp: wrote src/build_stamp.h = <date> <time>` in the build log, confirming the pre-build script ran. Resulting `.hex` lands in `.pio/build/teensy41/firmware.hex`.
+Run `setup.ps1` once, then `build.ps1`; see the main [README](../README.md). The firmware lands in `build/grblHAL.hex`.
 
 ## The 5 upstream PRs (against `grblHAL/*`)
 

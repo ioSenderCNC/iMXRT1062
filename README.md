@@ -2,24 +2,50 @@
 
 A grblHAL driver for the NXP iMXRT1062 processor on a [Teensy 4.x board](https://www.pjrc.com/store/teensy40.html).
 
-Available driver options can be found [here](https://github.com/grblHAL/iMXRT1062/blob/master/grblHAL_Teensy4/src/my_machine.h).
+### Building the firmware
 
-This driver can be built with the [Web Builder](http://svn.io-engineering.com:8080/?driver=iMXRT1062), see [Compiling](#Compiling) for more information on building.
+This is the ioSender build of the grblHAL driver. As it stands it builds the firmware for the T41U5XBB board with a Teensy 4.1.
 
----
+1. Get the source with [Git](https://git-scm.com/downloads):
 
-#### This fork — build config + proposed PRs
+   ```
+   git clone https://github.com/ioSenderV2/iMXRT1062.git
+   cd iMXRT1062
+   ```
 
-This is the [`ioSenderV2/iMXRT1062`](https://github.com/ioSenderV2/iMXRT1062) fork. The default branch (`srw/local-build-config`) carries the SRW build configuration plus a tracker for the in-flight upstream PRs (the actual PR branches live in the `grbl`/`sdcard`/`networking` submodules):
+2. Set up your computer. This installs VS Code with its extensions, the compiler, and everything else the build needs:
 
-- **[`srw/README.md`](srw/README.md)** — fresh-machine bootstrap: clone, init submodules, check out the PR branches per submodule, and build.
-- **[`srw/ProposedPRs.pdf`](srw/ProposedPRs.pdf)** (or the [HTML source](srw/ProposedPRs.html)) — the per-PR tracker: each proposed upstream PR with its repo, branch, status, and "why" notes, plus the driver-local fixes.
+   | | |
+   |---|---|
+   | Windows | `powershell -ExecutionPolicy Bypass -File setup.ps1` |
+   | macOS, Linux | `pwsh ./setup.ps1` (first install [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)) |
 
----
+3. Build, with the same command and `build.ps1` in place of `setup.ps1`, or open the folder in VS Code and press Ctrl+Shift+B (Cmd+Shift+B on a Mac). It shows where the firmware is when it is done: `build/grblHAL.hex`, unless you chose another machine.
 
-__Important!__ There is a "bug" in Teensyduino prior to v1.54 that may cause [periodic stalls](https://github.com/grblHAL/iMXRT1062/issues/6) in processing.
-It is possible that this is only happening when networking is enabled and then not always so.  
-Regardless of whether networking is enabled or not it is recommended that [Teensyduino v1.54](https://www.pjrc.com/teensy/td_download.html) is used to build this driver.
+4. Install it: open the file in the [Teensy Loader](https://www.pjrc.com/teensy/loader.html) and press the button on the Teensy. A board already running this firmware can be updated from ioSender instead, in Machine Setup.
+
+Run `setup.ps1` again whenever you like, for example after a `git pull`. It fetches only what is missing or out of date.
+
+### Choosing the board and the options
+
+Everything about a machine is in one file, `machines/<name>.ini`. The one that comes with the source, `mega-v.ini`, is the ioSender project's own router with a T41U5XBB board. To make one for your machine (on macOS and Linux start each line with `pwsh ./build.ps1`):
+
+```
+powershell -ExecutionPolicy Bypass -File build.ps1 -Boards
+powershell -ExecutionPolicy Bypass -File build.ps1 -New mymachine -Board "T41U5XBB"
+```
+
+The first lists the boards. The second writes `machines/mymachine.ini` with every option that board has, each with a line about what it does. Take the `#` off the ones you want, then:
+
+```
+powershell -ExecutionPolicy Bypass -File build.ps1 -Machine mymachine
+```
+
+The build stops with the line number if an option is misspelt, the board cannot do it, or it needs another option. It remembers the machine, so from then on `build.ps1` by itself, or Ctrl+Shift+B, builds that one. The firmware goes in `build-mymachine/grblHAL.hex`.
+
+Updates offered in ioSender are built from `mega-v.ini`. On any other machine, build your own update instead of installing one from there. ioSender refuses firmware for a different controller board, but it cannot tell two machines with the same board apart.
+
+Our own changes to the source, and the grblHAL pull requests they belong to, are described in [`srw/README.md`](srw/README.md).
 
 ---
 
@@ -30,10 +56,6 @@ The networking plugin is for Teensy 4.1 and needs the [teensy41_ethernet lwIP li
 #### SD card plugin
 
 The SD card plugin needs the [uSDFS library](https://github.com/grblHAL/uSDFS), patched for bugs and configured for grblHAL.
-
----
-
-Download the libraries above as zip files and add to your Arduino installation with _Sketch > Include Library > Add .ZIP Library..._
 
 ---
 #### Board maps:
@@ -49,140 +71,6 @@ Download the libraries above as zip files and add to your Arduino installation w
 <sup>1</sup> Each enabled reduces N_AXIS with one. Currently the board map file must be edited to enable ganged/auto squared axes.  
 <sup>2</sup> I<sup>2</sup>C EEPROM \(or FRAM\) is [optional](https://github.com/grblHAL/Plugin_EEPROM/blob/master/README.md) and must be added to the board. FRAM is recommended when the [Odometer plugin](https://github.com/grblHAL/Plugin_odometer/blob/master/README.md) is added to the build.  
 <sup>3</sup> Number of digital input pins available is reduced when the [Encoder plugin](https://github.com/grblHAL/Plugin_encoder/blob/master/README.md) is added to the build.
-
-### Compiling
-
-grblHAL can be built using the Arduino IDE or through the use of PlatformIO.
-Detailed directions may be found in the [grblHAL
-wiki](https://github.com/grblHAL/core/wiki/Compiling-GrblHAL).
-
-
-#### Arduino IDE 
-
-This driver compiles and uploads from the Arduino IDE and is partially dependent on the Arduino framework. [Teensyduino](https://www.pjrc.com/teensy/td_download.html) is required and must be added to the Arduino IDE.
-
-See the Wiki-page for [compiling grblHAL](https://github.com/grblHAL/core/wiki/Compiling-GrblHAL) for instructions for how to import the project, configure the driver and compile.
-
-
-#### PlatformIO 
-
-##### About
-[PlatformIO][PlatformIO] is a cross platform build system for embedded systems.
-It provides both a GUI (delivered as an extension for VSCode) as well as a
-command line interface, both of which wrap the underlying toolsi (`scons`,
-`gdb`, etc).  It features library management, a robust interface for dynamic
-builds and scripting, and a set of Python APIs for customization.  Users
-interested in exploring complex project configurations utilzing many vendor
-provided hardware abstraction layers, processor specific customizations, etc may
-consult the configurations used within the Marlin project (configurations may be
-found in `platformio.ini` and `ini/*`).
-
-##### Quick Start
-
-Compiling grblHAL with PlatformIO is quite trivial.  PlatformIO will handle
-setting up any processor/architecture specific tooling needed to compile and
-flash grblHAL.  To begin, decide whether you are choosing to use the GUI via
-VSCode or the command line tooling. Consult the [documentation][pio-docs]
-for directions on installing in the desired manner.
-
-Next we will clone this repository, ensuring that all submodules have been
-retrieved:
-
-```bash
-git clone --recurse-submodules https://github.com/grblHAL/iMXRT1062.git
-```
-
-Next, change into the `grblHAL_Teensy4` sub-directory located within your checkout
-of the project (by default this would be `iMXRT1062/grblHAL_Teensy4`).
-
-This directory contains the `platformio.ini` configuration file.  Within the
-configuration file we have some basic boilerplate information specifying how to
-build the project.  These settings describe:
-
-  - The `board` we desire to compile for (the Teensy 4.0 or 4.1) Note: Both
-    boards are defined in `platformio.ini`.  The primary distinction between the
-    boards is the onboard flash size (1.94MB in the Teensy 4.0 and 7.75MB in the
-    Teensy 4.1).  While either environment will generally work, using the wrong
-    environment may raise errors in the future if the build sizes become too
-    large.
-  - The `platform` to be used (Within PlatformIO a development platform is
-    described as "a particular microcontroller or processor architecture that
-    PlatformIO projects can be compiled to run on. (A few platforms, for example
-    Teensy, use different target architectures for different boards.)"
-  - The `framework` we will use for development (For the Teensy we use
-    `arduino`.  Examples of other frameworks inclue `CMSIS`, `FreeRTOS`,
-    `STM32Cube`, etc).
-  - A working `environment` which scopes specific configurations for the tools
-    `pio run`, `pio test`, `pio check`, `pio debug`, and any custom targets
-    which may be defined.  Our environment re-uses the board name, `teensy41`
-    and sets this value as the default environment.
-  - Any 3rd-party libraries we may need (e.g. uSDFS, Ethernet, etc)
-  - How assets should be flashed to the device (The `teensy-cli` application)
-
-The configuration file also provides a number of configuration abstractions
-where common configurations can be applied project wide or by build environment.
-For more information on customizing your configuration or build environment,
-consult the [PlatformIO documentation][pio-docs].
-
-Next, make any desired edits to the file `src/my_machine.h`
-
-Begin compilation by running the command:
-
-```bash
-pio run
-```
-
-This will begin the compilation, using the default environment.  Alternate
-environments may be specified using the flag `-e`/`--environment`.  Additional
-targets may be viewed by running `pio run --list-targets`.  Changing the target
-from the default (compilation) can be done using the flag `-t`/`--target`
-(e.g. `pio run -t clean`).
-
-As the compilation begins all of the needed tooling and libraries will be
-retrieved.  Tooling will be installed to the user's "global" PlatformIO
-installation.  Project specific libraries will be stored in the subdirectory
-`.pio`.  The `.pio` directory is solely used for temporary build artifacts and
-caching libraries.  It is safe to completely remove and will be re-created on
-the next execution of `pio run`.
-
-At the end of compilation, two assets will be generated:
-  - `.pio/build/teensy41/firmware.elf`
-  - `.pio/build/teensy41/firmware.hex`
-
-Our ELF ([Executable and Linkable Format][elf]) binary contains the full set of
-headers desribing our program and section headers.  Our HEX file is the binary
-rendering of solely the data section of the ELF file.  The HEX file is the one
-used by the default Teensy tooling.  The ELF file is useful when performing
-debugging (i.e. through the use of `gdb` or `openocd`).
-
-We may use the target `upload` to flash our new firmware.  The default
-project-specific configuration in `platformio.ini` utilizes the Teensy CLI
-application.  A complete list of supported upload protocols for the Teensy 4.1
-(e.g. `teensy-gui`, `jlink`) can be referenced on the [Teensy 4.1][pio-teensy41]
-page in the PlatformIO documentation.
-
-To execute our upload, run the following command:
-
-```bash
-pio run -t upload
-```
-
-Congratulations!  You should now have a newly flashed Teensy running grblHAL!
-
-##### Updating your check-out
-
-To update your checkout in the future, ensure that all git submodules are
-updates along with the primary repository:
-
-```bash
-git pull --recurse-submodules
-```
-
-[elf]: https://en.wikipedia.org/wiki/Executable_and_Linkable_Format
-[Marlin]: https://github.com/MarlinFirmware/Marlin/
-[PlatformIO]: https://www.platformio.org
-[pio-docs]: https://docs.platformio.org/en/latest/
-[pio-teensy41]: https://docs.platformio.org/en/latest/boards/teensy/teensy41.html
 
 ---
 2023-09-20

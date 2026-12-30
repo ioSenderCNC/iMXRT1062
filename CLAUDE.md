@@ -10,15 +10,15 @@ changes live in **submodule forks** (`core`, `Plugin_SD_card`, `Plugin_networkin
 - **`srw/README.md`** — the canonical `srw/` bundle (this + `firmware-forks.json`, `setup_forks.sh`).
 - Cross-fork **`Overview.pdf`** is in the [ioSender repo](https://github.com/ioSenderV2/ioSender).
 
-## Build (PlatformIO — any host OS: macOS, Linux, Windows)
+## Build (Windows, macOS, Linux)
 ```
-pip install platformio          # or the PlatformIO VSCode extension
-git clone --recurse-submodules https://github.com/ioSenderV2/iMXRT1062.git
-cd iMXRT1062/grblHAL_Teensy4
-pio run -e teensy41             # -> .pio/build/teensy41/firmware.hex   (teensy40 also available)
+pwsh ./setup.ps1      # once, and again any time to pick up tool updates
+pwsh ./build.ps1      # -> build/grblHAL.hex
 ```
-PlatformIO downloads the ARM toolchain per host OS; the `.hex` is identical everywhere. Flash with the
-cross-platform Teensy Loader.
+Board and options are in `machines/<name>.ini` (`mega-v.ini` is ours); `src/my_machine.h` is only an
+`#error`. `scripts/machine.py` turns the file into machine.h: a new grblHAL option is a new line in its
+OPTIONS table. Tool versions are fixed in `scripts/toolchain.ps1` and `grblHAL_Teensy4/platformio.ini`.
+Tests: `scripts/test_machine.py`; CI builds every board (`.github/workflows/setup.yml`).
 
 ## All-or-nothing — default branch `srw/local-build-config`
 Clone **`srw/local-build-config`** for the turnkey firmware: it pins every submodule to its fork branch

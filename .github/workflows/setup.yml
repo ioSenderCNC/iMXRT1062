@@ -1,0 +1,80 @@
+# Runs setup.ps1 and build.ps1 on clean Windows, macOS and Linux machines, the way someone who has just
+# cloned the repo would. Publishes nothing.
+
+name: Setup and build scripts
+
+permissions:
+  contents: read
+
+on:
+  push:
+    paths:
+      - 'setup.ps1'
+      - 'build.ps1'
+      - 'scripts/**'
+      - 'machines/**'
+      - 'driver.json'
+      - 'grblHAL_Teensy4/platformio.ini'
+      - 'grblHAL_Teensy4/scripts/**'
+      - '.vscode/extensions.json'
+      - '.github/workflows/setup.yml'
+  workflow_dispatch:
+
+jobs:
+  boards:
+    name: Every board, part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the machine file checks
+        if: matrix.part == 0
+        run: git submodule update --init grblHAL_Teensy4/src/grbl && python3 scripts/test_machine.py
+      - run: pwsh ./setup.ps1 -NoVSCode
+      - run: pwsh ./scripts/build-every-board.ps1 -Part ${{ matrix.part }} -Parts 4
+
+  setup:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows PowerShell 5.1, os: windows-latest, shell: powershell }
+          - { name: Windows PowerShell 7,   os: windows-latest, shell: pwsh }
+          - { name: macOS,                  os: macos-latest,   shell: pwsh }
+          - { name: Linux,                  os: ubuntu-latest,  shell: pwsh }
+          - { name: Linux on ARM,           os: ubuntu-24.04-arm, shell: pwsh }
+    steps:
+      # Without the submodules, on purpose: setup.ps1 has to fetch them.
+      - uses: actions/checkout@v4
+
+      - name: Set up
+        run: ${{ matrix.shell }} ${{ runner.os == 'Windows' && '-ExecutionPolicy Bypass' || '' }} -File ./setup.ps1
+
+      # Nothing should be downloaded a second time.
+      - name: Set up again
+        shell: bash
+        run: |
+          ${{ matrix.shell }} ${{ runner.os == 'Windows' && '-ExecutionPolicy Bypass' || '' }} -File ./setup.ps1 | tee again.txt
+          ! grep -E 'Downloading|Fetching the firmware|Installing' again.txt
+
+      - name: Build
+        run: ${{ matrix.shell }} ${{ runner.os == 'Windows' && '-ExecutionPolicy Bypass' || '' }} -File ./build.ps1
+
+      - name: Build again
+        shell: bash
+        run: |
+          ${{ matrix.shell }} ${{ runner.os == 'Windows' && '-ExecutionPolicy Bypass' || '' }} -File ./build.ps1 | tee again.txt
+          ! grep '^Compiling' again.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.name }}
+          path: |
+            build/grblHAL.hex

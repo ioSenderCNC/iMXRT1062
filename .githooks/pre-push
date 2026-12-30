@@ -5,7 +5,7 @@
 #   2. CI must not be about to publish a NON-prerelease.
 #
 # Guard 2 - why it exists. Pushing srw/local-build-config triggers .github/workflows/firmware.yml, which
-# builds and PUBLISHES a GitHub release. With prerelease:false that release becomes
+# builds and PUBLISHES a GitHub release. Without --prerelease that release becomes
 # /releases/latest - which is precisely what ioSender's FirmwareUpdateManager polls
 # (FirmwareRepo = "ioSenderV2/iMXRT1062") and then offers to flash.
 #
@@ -82,30 +82,30 @@ fi
 
 [ -f "$workflow" ] || exit 0
 
-# Look at the publish step's prerelease setting, ignoring comment lines.
-setting=$(grep -vE '^\s*#' "$workflow" | grep -E '^\s*prerelease:' | head -1 | tr -d ' ')
+# Does the publish step say --prerelease, ignoring comment lines?
+setting=$(grep -vE '^\s*#' "$workflow" | grep -E 'gh release create' | head -1)
 
 case "$setting" in
-    prerelease:true)
+    *--prerelease*)
         exit 0
         ;;
     "")
         echo "" >&2
-        echo "BLOCKED: no 'prerelease:' setting found in $workflow." >&2
+        echo "BLOCKED: no 'gh release create' found in $workflow." >&2
         echo "Pushing $guarded_branch publishes a firmware release that ioSender offers to flash." >&2
         echo "Confirm what CI would publish, then re-run with FW_ALLOW_RELEASE=1 if it is intended." >&2
         exit 1
         ;;
     *)
         echo "" >&2
-        echo "BLOCKED: $workflow has '$setting'." >&2
+        echo "BLOCKED: 'gh release create' in $workflow has no --prerelease." >&2
         echo "" >&2
         echo "Pushing $guarded_branch triggers a build that PUBLISHES a release. A non-prerelease" >&2
         echo "becomes /releases/latest, which ioSender's FirmwareUpdateManager polls and offers to" >&2
         echo "flash - and the master lineage (v2.41, 205 downloads) cannot correctly drive firmware" >&2
         echo "built after 2026-10-28, because GrblInfo.Build parses as 0 there." >&2
         echo "" >&2
-        echo "Either set prerelease: true, or promote deliberately with:" >&2
+        echo "Either add --prerelease, or promote deliberately with:" >&2
         echo "    FW_ALLOW_RELEASE=1 git push ..." >&2
         echo "" >&2
         exit 1
