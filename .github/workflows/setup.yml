@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test the machine file checks
         if: matrix.part == 0
-        run: git submodule update --init grblHAL_Teensy4/src/grbl && python3 scripts/test_machine.py
+        run: git submodule update --init --recursive && python3 scripts/test_machine.py
       - run: pwsh ./setup.ps1 -NoVSCode
       - run: pwsh ./scripts/build-every-board.ps1 -Part ${{ matrix.part }} -Parts 4
 

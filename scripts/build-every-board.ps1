@@ -5,7 +5,6 @@ $root = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'toolchain.ps1')
 $tc = Get-Toolchain
 $jobs = @(& $tc.Python "$PSScriptRoot/machine.py" boards | ForEach-Object { , @($_, '') })
-$jobs += , @('BOARD_CNC_BOOSTERPACK', '')
 $jobs += , @('T41U5XBB', "network = ethernet`nsd-card = yes`nhttp = yes`nwebdav = yes`nssdp = yes`nmqtt = yes`nweb-ui = 3")
 $jobs += , @('T41U5XBB', "axes = 4`nganged = Y`nspindle = HUANYANG1 PWM0`nkeypad = i2c`nmacros = both`neeprom = 16`nfans = yes`nfeed-override = yes")
 $jobs += , @('T41BB5X Pro', "spindle-sync = yes`nauto-square = Y`nmpg = command`nrgb-leds = command`nplasma = yes`nservo = yes`nbltouch = yes`nevent-outputs = yes")
