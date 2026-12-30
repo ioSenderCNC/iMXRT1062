@@ -4,10 +4,13 @@
 # which ioSender compares with the [BUILD:...] stamp in the board's own $I; the next lines name the oldest
 # ioSender the build works with and the controller it is for. One .hex asset.
 #
-# PRE-RELEASE, deliberately: ioSender 2.41 offers its users the latest full release, and it cannot drive
-# firmware from October 2026 or later correctly (it reads the build number as 0 and turns old workarounds
-# on). Clear the pre-release box only once ioSender 3.0 is what people have. .githooks/pre-push refuses to
-# push this branch if this file would publish a full release.
+# PRE-RELEASE, deliberately. To offer a build to everyone, once it has run on a board, and WITHOUT the
+# "latest" mark:
+#     gh release edit fw-<sha> --prerelease=false --latest=false
+# ioSender 3.0 takes the newest full release. 2.41 takes the one marked latest, and it cannot drive firmware
+# from October 2026 or later correctly (it reads the build number as 0 and turns old workarounds on), so
+# fw-bd540a6 of August 2026 keeps that mark. .githooks/pre-push refuses to push this branch if this file
+# would publish a full release.
 #
 # Run by hand it builds and keeps the .hex as an artifact, and publishes nothing.
 #
