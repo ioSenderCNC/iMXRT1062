@@ -6,29 +6,38 @@ A grblHAL driver for the NXP iMXRT1062 processor on a [Teensy 4.x board](https:/
 
 This is the ioSender build of the grblHAL driver. As it stands it builds the firmware for the T41U5XBB board with a Teensy 4.1.
 
-1. Get the source with [Git](https://git-scm.com/downloads):
+1. Set up your computer. Paste one line. It gets the source into the folder `iMXRT1062` in your home folder, and installs Git, VS Code with its extensions, the compiler and everything else the build needs.
+
+   Windows, in a Command Prompt or PowerShell window:
 
    ```
-   git clone https://github.com/ioSenderV2/iMXRT1062.git
-   cd iMXRT1062
+   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/ioSenderV2/iMXRT1062/HEAD/setup.ps1 | iex"
    ```
 
-2. Set up your computer. This installs VS Code with its extensions, the compiler, and everything else the build needs:
+   macOS, Linux and Raspberry Pi (64-bit system), in a terminal:
+
+   ```
+   curl -fsSL https://raw.githubusercontent.com/ioSenderV2/iMXRT1062/HEAD/setup.sh | sh
+   ```
+
+2. Build. Open the folder in VS Code and press Ctrl+Shift+B (Cmd+Shift+B on a Mac), or run this in the folder:
 
    | | |
    |---|---|
-   | Windows | `powershell -ExecutionPolicy Bypass -File setup.ps1` |
-   | macOS, Linux | `pwsh ./setup.ps1` (first install [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)) |
+   | Windows | `powershell -ExecutionPolicy Bypass -File build.ps1` |
+   | macOS, Linux | `./build.sh` |
 
-3. Build, with the same command and `build.ps1` in place of `setup.ps1`, or open the folder in VS Code and press Ctrl+Shift+B (Cmd+Shift+B on a Mac). It shows where the firmware is when it is done: `build/grblHAL.hex`, unless you chose another machine.
+   It shows where the firmware is when it is done: `build/grblHAL.hex`, unless you chose another machine.
 
-4. Install it: open the file in the [Teensy Loader](https://www.pjrc.com/teensy/loader.html) and press the button on the Teensy. A board already running this firmware can be updated from ioSender instead, in Machine Setup.
+3. Install it: open the file in the [Teensy Loader](https://www.pjrc.com/teensy/loader.html) and press the button on the Teensy. A board already running this firmware can be updated from ioSender instead, in Machine Setup.
 
-Run `setup.ps1` again whenever you like, for example after a `git pull`. It fetches only what is missing or out of date.
+Paste the line again whenever you like: it updates the source and fetches only the tools that are missing or out of date.
+
+If you would rather clone it yourself, anywhere you like, run the setup script in the clone: `powershell -ExecutionPolicy Bypass -File setup.ps1` on Windows, `./setup.sh` elsewhere.
 
 ### Choosing the board and the options
 
-Everything about a machine is in one file, `machines/<name>.ini`. The one that comes with the source, `mega-v.ini`, is the ioSender project's own router with a T41U5XBB board. To make one for your machine (on macOS and Linux start each line with `pwsh ./build.ps1`):
+Everything about a machine is in one file, `machines/<name>.ini`. The one that comes with the source, `mega-v.ini`, is the ioSender project's own router with a T41U5XBB board. To make one for your machine (on macOS and Linux start each line with `./build.sh`):
 
 ```
 powershell -ExecutionPolicy Bypass -File build.ps1 -Boards

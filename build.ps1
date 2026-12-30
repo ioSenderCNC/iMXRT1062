@@ -4,7 +4,7 @@
 
 .DESCRIPTION
       Windows:      powershell -ExecutionPolicy Bypass -File build.ps1
-      macOS/Linux:  pwsh ./build.ps1
+      macOS/Linux:  ./build.sh
 
     The board and the options come from one file for each machine, machines/<name>.ini. To build for
     your own machine:
@@ -43,7 +43,7 @@ $machinePy = "$source/scripts/machine.py"
 $missing = @(Get-MissingTools $tc)
 if ($missing) {
     Write-Host "Not set up yet. Missing: $($missing -join ', ')" -ForegroundColor Yellow
-    Write-Host 'Run setup.ps1 first.' -ForegroundColor Yellow
+    Write-Host "Run $(if ($tc.OS -eq 'win') { 'setup.ps1' } else { './setup.sh' }) first." -ForegroundColor Yellow
     exit 1
 }
 

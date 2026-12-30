@@ -11,6 +11,8 @@ on:
     paths:
       - 'setup.ps1'
       - 'build.ps1'
+      - 'setup.sh'
+      - 'build.sh'
       - 'scripts/**'
       - 'machines/**'
       - 'driver.json'
@@ -78,3 +80,49 @@ jobs:
           name: firmware-${{ matrix.name }}
           path: |
             build/grblHAL.hex
+
+  # The line in the README, on a computer without the source, and with a space in the home folder's name.
+  # Debian on ARM, with nothing installed, is as close to a Raspberry Pi as GitHub gets.
+  one-line:
+    name: One line, ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 30
+    env:
+      GRBLHAL_BRANCH: ${{ github.ref_name }}
+      FROM: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows,          os: windows-latest }
+          - { name: macOS,            os: macos-latest }
+          - { name: Linux,            os: ubuntu-latest }
+          - { name: bare Debian ARM,  os: ubuntu-24.04-arm, container: 'debian:13' }
+    steps:
+      - name: Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          mkdir "C:\Users\John Smith"
+          set "USERPROFILE=C:\Users\John Smith"
+          set "HOMEPATH=\Users\John Smith"
+          cd /d C:\
+          powershell -ExecutionPolicy Bypass -c "irm %FROM%/setup.ps1 | iex" || exit /b 1
+          powershell -ExecutionPolicy Bypass -c "irm %FROM%/setup.ps1 | iex" || exit /b 1
+          cd /d "C:\Users\John Smith\iMXRT1062"
+          powershell -ExecutionPolicy Bypass -File build.ps1
+
+      # Without the PowerShell that GitHub's computers come with.
+      - name: macOS and Linux
+        if: runner.os != 'Windows'
+        shell: sh
+        run: |
+          set -e
+          if [ "$(id -u)" = 0 ]; then apt-get update -q; apt-get install -yq curl; fi
+          while p=$(command -v pwsh); do sudo rm "$p"; done
+          mkdir -p "$HOME/John Smith"; export HOME="$HOME/John Smith"
+          cd /
+          curl -fsSL "$FROM/setup.sh" | sh -s -- -NoVSCode
+          curl -fsSL "$FROM/setup.sh" | sh -s -- -NoVSCode
+          "$HOME/iMXRT1062/build.sh"

@@ -4,8 +4,7 @@
         {
             "label": "Build firmware",
             "type": "process",
-            "command": "pwsh",
-            "args": ["${workspaceFolder}/build.ps1"],
+            "command": "${workspaceFolder}/build.sh",
             "group": { "kind": "build", "isDefault": true },
             "presentation": {
                 "reveal": "always",

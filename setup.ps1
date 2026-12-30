@@ -1,7 +1,6 @@
 <#
 .SYNOPSIS
-    Installs everything needed to build this firmware, and brings it up to date. Run it after cloning,
-    and again any time, then run build.ps1.
+    Installs everything needed to build this firmware, and brings it up to date. Then run build.ps1.
 
 .DESCRIPTION
     Works on Windows, macOS and Linux. Run it as often as you like: it fetches only what is missing or
@@ -9,7 +8,11 @@
     ones; after a git pull that moves to newer tools, running this again installs them.
 
       Windows:      powershell -ExecutionPolicy Bypass -File setup.ps1
-      macOS/Linux:  pwsh ./setup.ps1
+      macOS/Linux:  ./setup.sh, which gets PowerShell first if need be
+
+    Without a clone, on Windows, this gets the source into iMXRT1062 in your home folder and then sets up:
+
+      powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/ioSenderV2/iMXRT1062/HEAD/setup.ps1 | iex"
 
     Installs VS Code with the extensions this project recommends, and PlatformIO, which fetches the
     compiler and the Teensy libraries. They go in the .grblhal-teensy and .platformio folders in your home
@@ -20,6 +23,41 @@
 #>
 [CmdletBinding()]
 param([switch]$NoVSCode)
+
+# Read from the web and not from a file: get the source, then run the copy in it.
+if (-not $PSScriptRoot) {
+    & {
+        $ErrorActionPreference = 'Stop'
+        $repo = 'iMXRT1062'
+        $folder = Join-Path $HOME $repo
+        if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+            if (Get-Command winget -ErrorAction SilentlyContinue) {
+                Write-Host '==> Installing Git' -ForegroundColor Cyan
+                & winget install --id Git.Git -e --silent --accept-source-agreements --accept-package-agreements
+                $env:Path += ";$env:ProgramFiles\Git\cmd"
+            }
+            if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is needed. Install it (https://git-scm.com/downloads), then run this again.' }
+        }
+        if (Test-Path "$folder/.git") {
+            if ((& git -C $folder remote get-url origin) -notmatch "/$repo(\.git)?$") { throw "$folder is a clone of something else. Move it, then run this again." }
+            Write-Host "==> Updating $folder" -ForegroundColor Cyan
+            & git -C $folder pull -q --ff-only
+            if ($LASTEXITCODE -ne 0) { Write-Host '    Could not update it, probably because it has changes of yours: left as it is' -ForegroundColor Yellow }
+        }
+        elseif (Test-Path $folder) { throw "$folder is already there and is not a clone. Move it, then run this again." }
+        else {
+            Write-Host "==> Getting the source into $folder" -ForegroundColor Cyan
+            $branch = @(); if ($env:GRBLHAL_BRANCH) { $branch = '-b', $env:GRBLHAL_BRANCH }
+            & git clone -q @branch "https://github.com/ioSenderV2/$repo.git" $folder
+            if ($LASTEXITCODE -ne 0) { throw 'Could not get the source. The reason is above.' }
+        }
+        $more = @(); if ($NoVSCode) { $more = @('-NoVSCode') }
+        Set-Location $folder
+        & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $folder 'setup.ps1') @more
+        if ($LASTEXITCODE -ne 0) { throw 'Setup did not finish. The reason is above.' }
+    }
+    return
+}
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'    # the progress bar makes 5.1 downloads crawl
@@ -229,10 +267,11 @@ if (-not $NoVSCode) {
 $left = @(Get-MissingTools $tc)
 if ($left) { Stop-Setup "Still missing: $($left -join ', ')" }
 
-$run = 'pwsh ./build.ps1'
+$run = './build.sh'
 if ($tc.OS -eq 'win') { $run = 'powershell -ExecutionPolicy Bypass -File build.ps1' }
 Write-Host ''
 Write-Host 'Ready. Build the firmware with:' -ForegroundColor Green
+Write-Host "  cd `"$PSScriptRoot`""
 Write-Host "  $run"
-Write-Host 'or open this folder in VS Code and press Ctrl+Shift+B (Cmd+Shift+B on a Mac).'
+Write-Host 'or open that folder in VS Code and press Ctrl+Shift+B (Cmd+Shift+B on a Mac).'
 exit 0
