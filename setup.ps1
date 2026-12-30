@@ -192,6 +192,7 @@ function Install-VSCode {
 
 function Install-Extensions($code) {
     $want = (Get-Content (Join-Path $PSScriptRoot '.vscode/extensions.json') -Raw | ConvertFrom-Json).recommendations
+    $env:NODE_NO_WARNINGS = '1'
     $have = @(& $code --list-extensions)
     foreach ($e in $want) {
         $what = 'Installing'; if ($have -contains $e) { $what = 'Checking for updates to' }
@@ -208,6 +209,11 @@ if ($tc.OS -eq 'mac') {
     if ($LASTEXITCODE -ne 0) {
         & xcode-select --install
         Stop-Setup "Git comes with Apple's command line tools. Finish that install, then run setup.ps1 again."
+    }
+    # The Teensy compiler is made for Intel Macs only.
+    & arch -x86_64 /usr/bin/true *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Stop-Setup "The Teensy compiler is an Intel program, so this Mac needs Apple's Rosetta to run it. Install it from an administrator account with the line below, then run this again.`n  softwareupdate --install-rosetta"
     }
 }
 if (-not (Test-Tool git)) {

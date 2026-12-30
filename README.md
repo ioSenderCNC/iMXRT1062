@@ -20,6 +20,8 @@ This is the ioSender build of the grblHAL driver. As it stands it builds the fir
    curl -fsSL https://raw.githubusercontent.com/ioSenderV2/iMXRT1062/HEAD/setup.sh | sh
    ```
 
+   A Mac with an Apple chip also needs Apple's Rosetta, because the Teensy compiler is an Intel program. Setup tells you if it is missing.
+
 2. Build. Open the folder in VS Code and press Ctrl+Shift+B (Cmd+Shift+B on a Mac), or run this in the folder:
 
    | | |
