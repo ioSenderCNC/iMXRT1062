@@ -106,7 +106,7 @@ function Install-Package($p) {
         # Windows and macOS tar also open zip files; Linux tar does not.
         $tar = 'tar'
         if ($tc.OS -eq 'win') { $tar = "$env:SystemRoot\System32\tar.exe" }
-        if ($tc.OS -eq 'lin' -and $archive -like '*.zip') { Expand-Archive $archive "$work/files" }
+        if ($tc.OS -eq 'lin' -and $archive -like '*.zip') { [IO.Compression.ZipFile]::ExtractToDirectory($archive, "$work/files") }
         else { Invoke-Tool "Unpacking $($p.Name)" $tar @('-xf', $archive, '-C', "$work/files") }
 
         # Some archives hold one top folder, some do not.
