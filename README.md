@@ -11,13 +11,13 @@ This is the ioSender build of the grblHAL driver. As it stands it builds the fir
    Windows, in a Command Prompt or PowerShell window:
 
    ```
-   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/ioSenderV2/iMXRT1062/HEAD/setup.ps1 | iex"
+   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/ioSenderCNC/iMXRT1062/HEAD/setup.ps1 | iex"
    ```
 
    macOS, Linux and Raspberry Pi (64-bit system), in a terminal:
 
    ```
-   curl -fsSL https://raw.githubusercontent.com/ioSenderV2/iMXRT1062/HEAD/setup.sh | sh
+   curl -fsSL https://raw.githubusercontent.com/ioSenderCNC/iMXRT1062/HEAD/setup.sh | sh
    ```
 
    A Mac with an Apple chip also needs Apple's Rosetta, because the Teensy compiler is an Intel program. Setup tells you if it is missing.

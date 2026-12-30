@@ -12,7 +12,7 @@
 
     Without a clone, on Windows, this gets the source into iMXRT1062 in your home folder and then sets up:
 
-      powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/ioSenderV2/iMXRT1062/HEAD/setup.ps1 | iex"
+      powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/ioSenderCNC/iMXRT1062/HEAD/setup.ps1 | iex"
 
     Installs VS Code with the extensions this project recommends, and PlatformIO, which fetches the
     compiler and the Teensy libraries. They go in the .grblhal-teensy and .platformio folders in your home
@@ -48,7 +48,7 @@ if (-not $PSScriptRoot) {
         else {
             Write-Host "==> Getting the source into $folder" -ForegroundColor Cyan
             $branch = @(); if ($env:GRBLHAL_BRANCH) { $branch = '-b', $env:GRBLHAL_BRANCH }
-            & git clone -q @branch "https://github.com/ioSenderV2/$repo.git" $folder
+            & git clone -q @branch "https://github.com/ioSenderCNC/$repo.git" $folder
             if ($LASTEXITCODE -ne 0) { throw 'Could not get the source. The reason is above.' }
         }
         $more = @(); if ($NoVSCode) { $more = @('-NoVSCode') }
@@ -225,7 +225,7 @@ if (-not (Test-Tool git)) {
     if (-not (Test-Tool git)) { Stop-Setup 'Git is needed. Install it (https://git-scm.com/downloads), then run setup.ps1 again.' }
 }
 if (-not (Test-Path (Join-Path $PSScriptRoot '.git'))) {
-    Stop-Setup "This folder is a download, not a clone, so parts of the firmware are missing. Get it with:`n  git clone --recurse-submodules https://github.com/ioSenderV2/iMXRT1062.git"
+    Stop-Setup "This folder is a download, not a clone, so parts of the firmware are missing. Get it with:`n  git clone --recurse-submodules https://github.com/ioSenderCNC/iMXRT1062.git"
 }
 
 # --- the rest of the firmware source ---------------------------------------------------------------

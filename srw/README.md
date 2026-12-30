@@ -1,6 +1,6 @@
 # SRW build-config branch — laptop bootstrap
 
-You're on branch `srw/local-build-config` of `ioSenderV2/iMXRT1062`, the SRW fork of the grblHAL Teensy 4.x driver. This branch carries everything a fresh machine needs to build SRW's firmware for the T41U5XBB breakout and pick up the 5 in-flight upstream PRs.
+You're on branch `srw/local-build-config` of `ioSenderCNC/iMXRT1062`, the SRW fork of the grblHAL Teensy 4.x driver. This branch carries everything a fresh machine needs to build SRW's firmware for the T41U5XBB breakout and pick up the 5 in-flight upstream PRs.
 
 ## What this branch adds on top of upstream `grblHAL/iMXRT1062` master
 
@@ -17,7 +17,7 @@ You're on branch `srw/local-build-config` of `ioSenderV2/iMXRT1062`, the SRW for
 
 | File | Purpose |
 |---|---|
-| `firmware-forks.json` | Maps each grblHAL submodule to its `ioSenderV2` fork URL and lists branches pushed (with live PR numbers and status) |
+| `firmware-forks.json` | Maps each grblHAL submodule to its `ioSenderCNC` fork URL and lists branches pushed (with live PR numbers and status) |
 | `ProposedPRs.html` | Human-readable summary of the 5 upstream PRs + the 2 driver-local branches. Open in a browser |
 | `ProposedPRs.pdf` | Rendered `ProposedPRs.html` — views inline on GitHub (this fork's website link points here) |
 | `setup_forks.sh` | One-shot script that configures a `fork` remote on each submodule from the JSON manifest |
@@ -29,19 +29,19 @@ These tracker files are the **canonical** copies — this driver fork is where t
 
 ```bash
 # Clone the driver fork at this branch
-git clone -b srw/local-build-config https://github.com/ioSenderV2/iMXRT1062.git
+git clone -b srw/local-build-config https://github.com/ioSenderCNC/iMXRT1062.git
 cd iMXRT1062
 
 # Initialize submodules (core, sdcard, networking, eeprom, etc.)
 git submodule update --init --recursive
 
-# Add the ioSenderV2 'fork' remote on each forked submodule
+# Add the ioSenderCNC 'fork' remote on each forked submodule
 # (core, sdcard, networking, plus openpnp and webui - those two are forked only
 #  so their pinned commits are fetchable; they carry no PR)
 ./srw/setup_forks.sh .
 ```
 
-After `setup_forks.sh`, each of `grblHAL_Teensy4/src/{grbl,sdcard,networking}` has a `fork` remote pointing at the matching `ioSenderV2/*` repo, with all 5 PR branches already visible under `fork/*`.
+After `setup_forks.sh`, each of `grblHAL_Teensy4/src/{grbl,sdcard,networking}` has a `fork` remote pointing at the matching `ioSenderCNC/*` repo, with all 5 PR branches already visible under `fork/*`.
 
 ## Check out the PR branches for a build that exercises all 5 PRs
 
@@ -71,7 +71,7 @@ Run `setup.ps1` once, then `build.ps1`; see the main [README](../README.md). The
 
 ## The 5 upstream PRs (against `grblHAL/*`)
 
-| # | Repo | Branch (on `ioSenderV2`) | Status |
+| # | Repo | Branch (on `ioSenderCNC`) | Status |
 |---|---|---|---|
 | [#13](https://github.com/grblHAL/Plugin_SD_card/pull/13) | Plugin_SD_card | `fix/reset-during-sd-streaming` | Open |
 | [#14](https://github.com/grblHAL/Plugin_SD_card/pull/14) | Plugin_SD_card | `feat/default-macro-atc-options` | Open |
@@ -88,7 +88,7 @@ There are two driver-local fixes; both are now baked into a `srw/local-build-con
 | Branch | Purpose |
 |---|---|
 | `srw/local-build-config` (this one) | Build config + tracker bundle. **Now also carries the case-insensitive littlefs fix folded in** (`lfs.c` case-folded compare + `-DLFS_CASE_INSENSITIVE`), so a single clone builds firmware where `O<name> CALL` resolves a lower-case `cal.macro`. |
-| grbl `srw/combined` (on `ioSenderV2/core`) | The two core PRs (#966, #967) **plus** a driver-local **whitespace-skip** in `ngc_flowctrl` `read_command`, so `O<cal> CALL` parses with or without the space before the keyword. The whitespace-skip is driver-local — not an upstream PR. Checked out by the grbl overlay step above. |
+| grbl `srw/combined` (on `ioSenderCNC/core`) | The two core PRs (#966, #967) **plus** a driver-local **whitespace-skip** in `ngc_flowctrl` `read_command`, so `O<cal> CALL` parses with or without the space before the keyword. The whitespace-skip is driver-local — not an upstream PR. Checked out by the grbl overlay step above. |
 | `pr/littlefs-case-insensitive` | The standalone `lfs.c` patch. **Superseded** — now folded into `srw/local-build-config`; kept for reference. |
 
 ## Companion repos

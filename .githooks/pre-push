@@ -7,9 +7,9 @@
 # Guard 2 - why it exists. Pushing srw/local-build-config triggers .github/workflows/firmware.yml, which
 # builds and PUBLISHES a GitHub release. Without --prerelease that release becomes
 # /releases/latest - which is precisely what ioSender's FirmwareUpdateManager polls
-# (FirmwareRepo = "ioSenderV2/iMXRT1062") and then offers to flash.
+# (FirmwareRepo = "ioSenderCNC/iMXRT1062") and then offers to flash.
 #
-# Measured 2026-10-28: ioSenderV2/ioSender v2.41 is cut from the `master` lineage and has 205
+# Measured 2026-10-28: ioSenderCNC/ioSender v2.41 is cut from the `master` lineage and has 205
 # downloads, and that lineage does NOT carry the GrblInfo.Build fix. Firmware from 2026-10-28
 # drops the build-date field from [VER:], so Build parses as 0 there and flips ten numeric gates,
 # two of which switch ON a legacy bug workaround. A push is therefore a publish to real users, and
