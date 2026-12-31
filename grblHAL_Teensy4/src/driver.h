@@ -52,6 +52,12 @@
 
 #define SDCARD_SDIO 1
 
+// Default network name ($300), so two controllers on one network can be told apart.
+// Letters, digits and dashes only: an underscore is not valid in a hostname.
+#ifndef NETWORK_HOSTNAME
+#define NETWORK_HOSTNAME "Teensy-grblHAL"
+#endif
+
 #include "grbl/driver_opts.h"
 
 #define DIGITAL_IN(gpio) (!!(gpio.reg->DR & gpio.bit))
