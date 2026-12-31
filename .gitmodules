@@ -3,10 +3,10 @@
 	url = https://github.com/ioSenderCNC/core.git
 [submodule "grblHAL_Teensy4/src/eeprom"]
 	path = grblHAL_Teensy4/src/eeprom
-	url = https://github.com/grblHAL/Plugin_EEPROM
+	url = https://github.com/ioSenderCNC/Plugin_EEPROM.git
 [submodule "grblHAL_Teensy4/src/keypad"]
 	path = grblHAL_Teensy4/src/keypad
-	url = https://github.com/grblHAL/Plugin_I2C_keypad
+	url = https://github.com/ioSenderCNC/Plugin_keypad.git
 [submodule "grblHAL_Teensy4/src/networking"]
 	path = grblHAL_Teensy4/src/networking
 	url = https://github.com/ioSenderCNC/Plugin_networking.git
@@ -15,34 +15,34 @@
 	url = https://github.com/ioSenderCNC/Plugin_SD_card.git
 [submodule "grblHAL_Teensy4/src/spindle"]
 	path = grblHAL_Teensy4/src/spindle
-	url = https://github.com/grblHAL/Plugins_spindle
+	url = https://github.com/ioSenderCNC/Plugins_spindle.git
 [submodule "grblHAL_Teensy4/src/odometer"]
 	path = grblHAL_Teensy4/src/odometer
-	url = https://github.com/grblHAL/Plugin_odometer
+	url = https://github.com/ioSenderCNC/Plugin_odometer.git
 [submodule "grblHAL_Teensy4/src/encoder"]
 	path = grblHAL_Teensy4/src/encoder
-	url = https://github.com/grblHAL/Plugin_encoder
+	url = https://github.com/ioSenderCNC/Plugin_encoder.git
 [submodule "grblHAL_Teensy4/src/laser"]
 	path = grblHAL_Teensy4/src/laser
-	url = https://github.com/grblHAL/Plugins_laser
+	url = https://github.com/ioSenderCNC/Plugins_laser.git
 [submodule "grblHAL_Teensy4/src/plasma"]
 	path = grblHAL_Teensy4/src/plasma
-	url = https://github.com/grblHAL/Plugin_plasma
+	url = https://github.com/ioSenderCNC/Plugin_plasma.git
 [submodule "grblHAL_Teensy4/src/openpnp"]
 	path = grblHAL_Teensy4/src/openpnp
 	url = https://github.com/ioSenderCNC/Plugin_OpenPNP.git
 [submodule "grblHAL_Teensy4/src/bluetooth"]
 	path = grblHAL_Teensy4/src/bluetooth
-	url = https://github.com/grblHAL/Plugins_Bluetooth
+	url = https://github.com/ioSenderCNC/Plugins_Bluetooth.git
 [submodule "grblHAL_Teensy4/src/fans"]
 	path = grblHAL_Teensy4/src/fans
-	url = https://github.com/grblHAL/Plugin_fans
+	url = https://github.com/ioSenderCNC/Plugin_fans.git
 [submodule "grblHAL_Teensy4/src/webui"]
 	path = grblHAL_Teensy4/src/webui
 	url = https://github.com/ioSenderCNC/Plugin_WebUI.git
 [submodule "grblHAL_Teensy4/src/embroidery"]
 	path = grblHAL_Teensy4/src/embroidery
-	url = https://github.com/grblHAL/Plugin_embroidery
+	url = https://github.com/ioSenderCNC/Plugin_embroidery.git
 [submodule "grblHAL_Teensy4/src/plugins"]
 	path = grblHAL_Teensy4/src/plugins
-	url = https://github.com/grblHAL/Plugins_misc/
+	url = https://github.com/ioSenderCNC/Plugins_misc.git
